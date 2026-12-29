@@ -109,9 +109,10 @@
       showMessage('Password berhasil diperbarui. Silakan login dengan password baru.');await supabase.auth.signOut();switchForm('login');
     });
     $('logoutButton').onclick=async()=>{const {error}=await supabase.auth.signOut();if(error){$('welcomeMessage').textContent=error.message;return}await showAuth();switchForm('login')};
+    const isRecovery=new URLSearchParams(location.search).get('reset')==='1'||location.hash.includes('type=recovery');
     const {data:{session}}=await supabase.auth.getSession();
-    if(session?.user)await showAccount(session.user);
-    else if(new URLSearchParams(location.search).get('reset')==='1'||location.hash.includes('type=recovery'))switchForm('reset');
+    if(isRecovery)switchForm('reset');
+    else if(session?.user)await showAccount(session.user);
     supabase.auth.onAuthStateChange(async(event,session)=>{if(event==='SIGNED_OUT')await showAuth()});
   </script>
 </body>
