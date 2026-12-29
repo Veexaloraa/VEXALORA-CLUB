@@ -36,6 +36,11 @@
         <label class="field"><span>Password (minimal 6 karakter)</span><input id="signupPassword" type="password" autocomplete="new-password" placeholder="Buat password" required minlength="6"></label>
         <button class="primary" type="submit">BUAT AKUN</button>
       </form>
+      <form id="resetRequestForm" class="hidden">
+        <h2>Reset password</h2><p class="sub">Masukkan email akun. Kami akan mengirim tautan untuk membuat password baru.</p>
+        <label class="field"><span>Email akun</span><input id="resetEmail" type="email" autocomplete="email" placeholder="nama@email.com" required></label>
+        <button class="primary" type="submit">KIRIM TAUTAN RESET</button>
+      </form>
       <form id="resetForm" class="hidden">
         <h2>Atur password baru</h2><p class="sub">Buat password baru untuk akun kamu.</p>
         <label class="field"><span>Password baru</span><input id="newPassword" type="password" autocomplete="new-password" minlength="6" required></label>
@@ -61,9 +66,15 @@
     const origin=window.location.origin + window.location.pathname;
     function showMessage(text,error=false){msg.textContent=text;msg.className='message show'+(error?' error':'')}
     function busy(form,on){const b=form.querySelector('button[type="submit"]');if(b){b.disabled=on;b.dataset.old??=b.textContent;b.textContent=on?'MEMPROSES…':b.dataset.old}}
-    function switchForm(which){$('loginForm').classList.toggle('hidden',which!=='login');$('signupForm').classList.toggle('hidden',which!=='signup');$('resetForm').classList.toggle('hidden',which!=='reset');$('tabs').classList.toggle('hidden',which==='reset');$('loginTab').classList.toggle('active',which==='login');$('signupTab').classList.toggle('active',which==='signup');msg.className='message'}
+    function switchForm(which){$('loginForm').classList.toggle('hidden',which!=='login');$('signupForm').classList.toggle('hidden',which!=='signup');$('resetRequestForm').classList.toggle('hidden',which!=='resetRequest');$('resetForm').classList.toggle('hidden',which!=='reset');$('tabs').classList.toggle('hidden',which==='reset'||which==='resetRequest');$('loginTab').classList.toggle('active',which==='login');$('signupTab').classList.toggle('active',which==='signup');msg.className='message'}
     $('loginTab').onclick=()=>switchForm('login');$('signupTab').onclick=()=>switchForm('signup');
-    $('forgotLink').onclick=()=>switchForm('reset');
+    $('forgotLink').onclick=()=>switchForm('resetRequest');
+    $('resetRequestForm').addEventListener('submit',async e=>{
+      e.preventDefault();const form=e.currentTarget;busy(form,true);
+      const {error}=await supabase.auth.resetPasswordForEmail($('resetEmail').value.trim(),{redirectTo:origin+'?reset=1'});
+      busy(form,false);if(error){showMessage(error.message,true);return}
+      showMessage('Jika email terdaftar, tautan reset akan dikirim. Periksa kotak masuk dan folder spam.');
+    });
     async function showAccount(user){
       authCard.classList.add('hidden');accountCard.classList.remove('hidden');
       $('accountEmail').textContent=user.email||'';
